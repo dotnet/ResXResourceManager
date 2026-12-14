@@ -253,8 +253,10 @@ jobs:
         if (-not $publishers) { throw 'VsixPublisher.exe not found' }
         foreach ($publisher in $publishers) {
           Write-Host "Using $publisher"
-          & $publisher publish -payload SignedPackages/ResXManager.Vsix.vsix -publishManifest vs-publish.json -personalAccessToken $env:VS_PUBLISHER_ACCESS_TOKEN
-          if ($LASTEXITCODE -eq 0) { exit 0 }
+          $output = & $publisher publish -payload SignedPackages/ResXManager.Vsix.vsix -publishManifest vs-publish.json -personalAccessToken $env:VS_PUBLISHER_ACCESS_TOKEN 2>&1 |
+            ForEach-Object { Write-Host $_; $_ }
+          # The 2022 publisher can crash on exit in its telemetry code after a successful upload, so don't rely on the exit code alone.
+          if ($LASTEXITCODE -eq 0 -or ($output -join "`n") -match 'VsixPub0038') { exit 0 }
           Write-Warning "Publishing with $publisher failed with exit code $LASTEXITCODE"
         }
         throw 'Publishing failed with all available VsixPublisher.exe versions'
