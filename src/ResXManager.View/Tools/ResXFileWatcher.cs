@@ -68,16 +68,17 @@ internal sealed class ResXFileWatcher : FileWatcher, IService
                 continue;
 
             var config = _resourceManager.Configuration;
-            if (config.SortFileContentOnSave)
-            {
-                language.SortNodes(config.ResXSortingComparison, config.DuplicateKeyHandling);
-            }
-
             var projectFile = language.ProjectFile;
             var entity = language.Container;
 
             try
             {
+                // Saving can fail with an IOException if another process still has the file open.
+                if (config.SortFileContentOnSave)
+                {
+                    language.SortNodes(config.ResXSortingComparison, config.DuplicateKeyHandling);
+                }
+
                 if (entity.Update(projectFile, out var updatedLanguage))
                 {
                     _resourceManager.OnProjectFileSaved(updatedLanguage, projectFile);

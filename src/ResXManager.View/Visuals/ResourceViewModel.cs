@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Composition;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -233,15 +234,23 @@ public sealed partial class ResourceViewModel : INotifyPropertyChanged, IDisposa
         if (dataGrid == null)
             return;
 
-        if (Settings.IsCellSelectionEnabled)
+        try
         {
-            dataGrid.GetCellSelection().SetClipboardData();
-        }
-        else
-        {
-            var selectedItems = SelectedTableEntries;
+            if (Settings.IsCellSelectionEnabled)
+            {
+                dataGrid.GetCellSelection().SetClipboardData();
+            }
+            else
+            {
+                var selectedItems = SelectedTableEntries;
 
-            selectedItems.ToTable().SetClipboardData();
+                selectedItems.ToTable().SetClipboardData();
+            }
+        }
+        catch (COMException ex)
+        {
+            // Clipboard access can fail when another application is locking the clipboard.
+            _tracer.TraceError($"Accessing clipboard failed. ({ex.Message})");
         }
     }
 
@@ -313,8 +322,17 @@ public sealed partial class ResourceViewModel : INotifyPropertyChanged, IDisposa
         if (dataGrid.GetIsEditing())
             return false;
 
-        if (!Clipboard.ContainsText())
+        try
+        {
+            if (!Clipboard.ContainsText())
+                return false;
+        }
+        catch (COMException ex)
+        {
+            // Clipboard access can fail when another application is locking the clipboard.
+            _tracer.TraceError($"Accessing clipboard failed. ({ex.Message})");
             return false;
+        }
 
         if (Settings.IsCellSelectionEnabled)
             return dataGrid.HasRectangularCellSelection();
@@ -327,14 +345,22 @@ public sealed partial class ResourceViewModel : INotifyPropertyChanged, IDisposa
         if (dataGrid == null)
             return;
 
-        var table = ClipboardHelper.GetClipboardDataAsTable() ?? throw new ImportException(Resources.ImportNormalizedTableExpected);
-        if (Settings.IsCellSelectionEnabled)
+        try
         {
-            PasteCells(dataGrid, table);
+            var table = ClipboardHelper.GetClipboardDataAsTable() ?? throw new ImportException(Resources.ImportNormalizedTableExpected);
+            if (Settings.IsCellSelectionEnabled)
+            {
+                PasteCells(dataGrid, table);
+            }
+            else
+            {
+                PasteRows(table);
+            }
         }
-        else
+        catch (COMException ex)
         {
-            PasteRows(table);
+            // Clipboard access can fail when another application is locking the clipboard.
+            _tracer.TraceError($"Accessing clipboard failed. ({ex.Message})");
         }
     }
 

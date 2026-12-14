@@ -4,6 +4,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Composition;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 
@@ -18,13 +19,21 @@ using TomsToolbox.Wpf.Composition.AttributedModel;
 [Shared]
 public sealed class OutputViewModel : ObservableObject, ITracer
 {
-    public ObservableCollection<string> Lines { get; } = new ObservableCollection<string>();
+    public ObservableCollection<string> Lines { get; } = [];
 
     public ICommand CopyCommand => new DelegateCommand(Copy);
 
     private void Copy()
     {
-        Clipboard.SetText(string.Join(Environment.NewLine, Lines));
+        try
+        {
+            Clipboard.SetText(string.Join(Environment.NewLine, Lines));
+        }
+        catch (COMException ex)
+        {
+            // Clipboard access can fail when another application is locking the clipboard.
+            TraceError($"Accessing clipboard failed. ({ex.Message})");
+        }
     }
 
     private void Append(string prefix, string value)
@@ -35,17 +44,17 @@ public sealed class OutputViewModel : ObservableObject, ITracer
         Lines.AddRange(lines.Skip(1).Select(l => l.Trim('\r')));
     }
 
-    void ITracer.TraceError(string value)
+    public void TraceError(string value)
     {
         Append("Error: ", value);
     }
 
-    void ITracer.TraceWarning(string value)
+    public void TraceWarning(string value)
     {
         Append("Warning: ", value);
     }
 
-    void ITracer.WriteLine(string value)
+    public void WriteLine(string value)
     {
         Append(string.Empty, value);
     }
