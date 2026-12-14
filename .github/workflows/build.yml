@@ -227,7 +227,7 @@ jobs:
   publish_marketplace:
     name: Publish to Marketplace
     needs: publish
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
     - name: Download publish assets
       uses: actions/download-artifact@v8
@@ -240,12 +240,24 @@ jobs:
         name: SignedPackages
         path: SignedPackages
 
+    # The VsixPublisher.exe shipped with Visual Studio 18 fails to load Microsoft.Identity.Client,
+    # so try every installed Visual Studio and stop at the first one that publishes successfully.
     - name: Publish to Marketplace
-      uses: cezarypiatek/VsixPublisherAction@1.2
-      with:
-        extension-file: SignedPackages/ResXManager.Vsix.vsix
-        publish-manifest-file: vs-publish.json
-        personal-access-code: ${{ secrets.VS_PUBLISHER_ACCESS_TOKEN }}
+      shell: pwsh
+      env:
+        VS_PUBLISHER_ACCESS_TOKEN: ${{ secrets.VS_PUBLISHER_ACCESS_TOKEN }}
+      run: |
+        $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+        $publishers = & $vswhere -products * -all -prerelease -find 'VSSDK\VisualStudioIntegration\Tools\Bin\VsixPublisher.exe' |
+          Sort-Object { [int]([regex]::Match($_, '\\Microsoft Visual Studio\\(\d+)\\').Groups[1].Value) } -Descending
+        if (-not $publishers) { throw 'VsixPublisher.exe not found' }
+        foreach ($publisher in $publishers) {
+          Write-Host "Using $publisher"
+          & $publisher publish -payload SignedPackages/ResXManager.Vsix.vsix -publishManifest vs-publish.json -personalAccessToken $env:VS_PUBLISHER_ACCESS_TOKEN
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          Write-Warning "Publishing with $publisher failed with exit code $LASTEXITCODE"
+        }
+        throw 'Publishing failed with all available VsixPublisher.exe versions'
 
   deploy_clickonce:
     name: Deploy ClickOnce package to Azure Web App
