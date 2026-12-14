@@ -222,10 +222,14 @@
       <Decorator Height="5" />
 
       <GroupBox Header="{x:Static properties:Resources.Configuration_EmptyValueHandlingHeader}" Style="{StaticResource GroupStyle}">
-        <CheckBox Margin="10"
-                  Style="{StaticResource {x:Static styles:ResourceKeys.CheckBoxStyle}}"
-                  Content="{x:Static properties:Resources.Configuration_EmptyValueHandling}"
-                  IsChecked="{Binding Configuration.RemoveEmptyEntries}" />
+        <StackPanel Margin="10">
+          <CheckBox Style="{StaticResource {x:Static styles:ResourceKeys.CheckBoxStyle}}"
+                    Content="{x:Static properties:Resources.Configuration_EmptyValueHandling}"
+                    IsChecked="{Binding Configuration.RemoveEmptyEntries}" />
+          <CheckBox Style="{StaticResource {x:Static styles:ResourceKeys.CheckBoxStyle}}"
+                    Content="{x:Static properties:Resources.Configuration_IgnoreMissingTranslationsForEmptyNeutralValues}"
+                    IsChecked="{Binding Configuration.IgnoreMissingTranslationsForEmptyNeutralValues}" />
+        </StackPanel>
       </GroupBox>
 
       <Decorator Height="5" />

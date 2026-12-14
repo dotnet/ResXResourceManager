@@ -1,0 +1,6 @@
+<root>
+  <data name="Empty"><value /></data>
+  <data name="Text"><value>Warning</value></data>
+  <data name="Whitespace" xml:space="preserve"><value> </value></data>
+  <data name="Invariant"><value /><comment>@Invariant</comment></data>
+</root>

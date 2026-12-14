@@ -214,6 +214,8 @@ public class Configuration : IConfiguration
 
     public bool RemoveEmptyEntries { get; set; }
 
+    public bool IgnoreMissingTranslationsForEmptyNeutralValues { get; set; }
+
     public string? TranslatorConfiguration { get; set; }
 
     public bool AutoApplyExistingTranslations { get; set; }
