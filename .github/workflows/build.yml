@@ -135,4 +135,151 @@ jobs:
         Write-Host "Uploading $vsixFile to VSIX Gallery for $repository"
         Invoke-WebRequest -Uri $uploadUri -Method Post -Form @{ file = Get-Item $vsixFile } | Out-Null
 
-  # TODO: port the ClickOnce deployment (Azure App Service) from azure-pipelines.yml
+  publish:
+    name: Prepare release assets
+    needs: codesign
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Remember NOTICE hash
+      shell: pwsh
+      run: |
+        "NOTICE_HASH=$((Get-FileHash src\Notice.txt).Hash)" >> $env:GITHUB_ENV
+
+    - name: Update NOTICE
+      shell: cmd
+      run: UpdateNotice.cmd
+
+    - name: Verify NOTICE is up to date
+      shell: pwsh
+      run: |
+        if ((Get-FileHash src\Notice.txt).Hash -ne $env:NOTICE_HASH) { throw 'src\Notice.txt is not up to date. Run UpdateNotice.cmd and commit the result.' }
+
+    # The third part of the version is the auto-generated build number, so only major.minor are compared
+    - name: Verify tag matches version
+      shell: pwsh
+      run: |
+        [xml]$projectXml = Get-Content src\Directory.Build.props
+        $propertyGroup = $projectXml.Project.PropertyGroup | Select-Object -First 1
+        $version = $propertyGroup.Version.'#text'
+        if (-not $version) { throw 'Version not found in Directory.Build.props' }
+        $expected = ($version -split '\.' | Select-Object -First 2) -join '.'
+        $tag = '${{ github.ref_name }}' -replace '^v', ''
+        $actual = ($tag -split '\.' | Select-Object -First 2) -join '.'
+        if ($actual -ne $expected) { throw "Tag '$tag' does not match version '$expected' (major.minor) in Directory.Build.props" }
+        "RELEASE_VERSION=$expected" >> $env:GITHUB_ENV
+
+    - name: Extract release notes
+      shell: pwsh
+      run: |
+        $notes = @()
+        $found = $false
+        foreach ($line in Get-Content "Release notes.md") {
+          if ($line.Trim() -match '^(\d+(\.\d+)+):?$') {
+            if ($found) { break }
+            if ($Matches[1] -eq $env:RELEASE_VERSION) { $found = $true }
+            continue
+          }
+          if ($found) { $notes += $line }
+        }
+        $text = ($notes -join "`n").Trim()
+        if (-not $text) { throw "Release notes for version '$env:RELEASE_VERSION' not found or empty in 'Release notes.md'" }
+        New-Item -ItemType Directory -Force publish-assets | Out-Null
+        $text | Set-Content publish-assets/release-notes.txt
+        Copy-Item vs-publish.json publish-assets/
+        Copy-Item README.md publish-assets/
+
+    - name: Upload publish assets
+      uses: actions/upload-artifact@v7
+      with:
+        name: PublishAssets
+        path: publish-assets
+        if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download publish assets
+      uses: actions/download-artifact@v8
+      with:
+        name: PublishAssets
+        path: artifacts/PublishAssets
+
+    - name: Download signed packages
+      uses: actions/download-artifact@v8
+      with:
+        name: SignedPackages
+        path: artifacts/SignedPackages
+
+    - name: Create release
+      uses: softprops/action-gh-release@v3
+      with:
+        draft: true
+        body_path: artifacts/PublishAssets/release-notes.txt
+        files: artifacts/SignedPackages/*
+
+  publish_marketplace:
+    name: Publish to Marketplace
+    needs: publish
+    runs-on: windows-latest
+    steps:
+    - name: Download publish assets
+      uses: actions/download-artifact@v8
+      with:
+        name: PublishAssets
+
+    - name: Download signed packages
+      uses: actions/download-artifact@v8
+      with:
+        name: SignedPackages
+        path: SignedPackages
+
+    - name: Publish to Marketplace
+      uses: cezarypiatek/VsixPublisherAction@1.2
+      with:
+        extension-file: SignedPackages/ResXManager.Vsix.vsix
+        publish-manifest-file: vs-publish.json
+        personal-access-code: ${{ secrets.VS_PUBLISHER_ACCESS_TOKEN }}
+
+  deploy_clickonce:
+    name: Deploy ClickOnce package to Azure Web App
+    needs: publish
+    if: false # TODO: enable once the AZURE_* secrets are configured
+    runs-on: ubuntu-latest
+    environment: Deployment # configure required reviewers on this environment
+    permissions:
+      id-token: write
+    env:
+      WebAppName: clickonce-tom-englert
+      ResourceGroupName: ClickOnce
+      VirtualApplication: ResXResourceManager
+    steps:
+    - name: Download signed packages
+      uses: actions/download-artifact@v8
+      with:
+        name: SignedPackages
+        path: SignedPackages
+
+    - name: Azure login (OIDC)
+      uses: azure/login@v3
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    - name: Deploy to Azure App Service
+      shell: pwsh
+      run: |
+        $apps = az webapp config show --name $env:WebAppName --resource-group $env:ResourceGroupName --query virtualApplications -o json | ConvertFrom-Json
+        $app = $apps | Where-Object { $_.virtualPath.Trim('/') -eq $env:VirtualApplication }
+        if (-not $app) { throw "Virtual application '$env:VirtualApplication' not found in '$env:WebAppName'" }
+        $targetPath = '/home/' + ($app.physicalPath -replace '\\', '/').Trim('/')
+        Write-Host "Deploying to $targetPath"
+        az webapp deploy --name $env:WebAppName --resource-group $env:ResourceGroupName --src-path SignedPackages/Publish.zip --type zip --target-path $targetPath --clean true
+        if ($LASTEXITCODE -ne 0) { throw 'Deployment failed' }

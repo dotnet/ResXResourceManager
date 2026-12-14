@@ -1,0 +1,16 @@
+{
+  "$schema": "https://aka.ms/vs-publish-schema",
+  "categories": [
+    "tools",
+    "coding",
+    "other"
+  ],
+  "identity": {
+    "internalName": "ResXManager"
+  },
+  "overview": "README.md",
+  "publisher": "TomEnglert",
+  "private": false,
+  "repo": "https://github.com/dotnet/ResXResourceManager",
+  "qna": false
+}
