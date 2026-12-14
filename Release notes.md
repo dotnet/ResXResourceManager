@@ -1,4 +1,9 @@
-﻿1.107:
+﻿1.108:
+- Fix #785: Visual Studio crashes when another app has the clipboard open
+- Google Lite translator: Batch translation requests
+- Add SECURITY.md
+
+1.107:
 - Fix #764: Include assemblies required for VS2022
 
 1.106:
