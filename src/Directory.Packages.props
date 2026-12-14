@@ -7,7 +7,7 @@
     <PackageVersion Include="AutoProperties.Fody" Version="1.25.0" />
     <PackageVersion Include="DataGridExtensions" Version="2.9.1" />
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
-    <PackageVersion Include="Community.VisualStudio.Toolkit.17" Version="17.0.555" PinnedRange="[17,18)" Justification="Support for VS2022" />
+    <PackageVersion Include="Community.VisualStudio.Toolkit.17" Version="17.0.551" PinnedRange="[17,18)" Justification="Support for VS2022" />
     <PackageVersion Include="Fody" Version="6.9.3" />
     <PackageVersion Include="HtmlAgilityPack" Version="1.13.1" />
     <PackageVersion Include="ILMerge.Fody" Version="1.24.0" />
