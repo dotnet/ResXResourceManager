@@ -37,6 +37,8 @@ internal sealed class Refactorings : IRefactorings
     [ImportingConstructor]
     public Refactorings(IExportProvider exportProvider, IVsixShellViewModel shellViewModel)
     {
+#pragma warning disable VSSDK008
+        // This is not exposed to the VS Mef container, we use our private DI framework.
         ThrowIfNotOnUIThread();
 
         _exportProvider = exportProvider;

@@ -21,6 +21,8 @@ internal sealed class ErrorListProviderService : IErrorListProvider
 
     public ErrorListProviderService()
     {
+#pragma warning disable VSSDK008
+        // This is not exposed to the VS Mef container, we use our private DI framework.
         ThreadHelper.ThrowIfNotOnUIThread();
 
         _errorListProvider = new ErrorListProvider(ServiceProvider.GlobalProvider)

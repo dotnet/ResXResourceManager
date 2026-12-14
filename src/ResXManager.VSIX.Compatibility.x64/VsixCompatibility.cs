@@ -34,6 +34,7 @@ internal sealed class VsixCompatibility : IVsixCompatibility
     private readonly ICustomToolRunner _customToolRunner;
     private readonly DteSolution _solution;
 
+    [ImportingConstructor]
     public VsixCompatibility(ICustomToolRunner customToolRunner, DteSolution solution)
     {
         _customToolRunner = customToolRunner;

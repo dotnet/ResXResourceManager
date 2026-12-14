@@ -11,33 +11,25 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
-
 using Community.VisualStudio.Toolkit;
-
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
-
 using Ninject;
-
 using ResXManager.Infrastructure;
 using ResXManager.Model;
 using ResXManager.View.Tools;
 using ResXManager.View.Visuals;
 using ResXManager.VSIX.Compatibility;
 using ResXManager.VSIX.Properties;
-
 using Throttle;
-
 using TomsToolbox.Composition;
 using TomsToolbox.Composition.Ninject;
 using TomsToolbox.Essentials;
 using TomsToolbox.Wpf;
-
-using Task = System.Threading.Tasks.Task;
-using MessageBox = System.Windows.MessageBox;
-
 using static Microsoft.VisualStudio.Shell.ThreadHelper;
+using MessageBox = System.Windows.MessageBox;
+using Task = System.Threading.Tasks.Task;
 
 
 #pragma warning disable VSTHRD100 // Avoid async void methods
@@ -48,8 +40,6 @@ using static Microsoft.VisualStudio.Shell.ThreadHelper;
 // This attribute tells the PkgDef creation utility (CreatePkgDef.exe) that this class is a package.
 [SuppressMessage("Microsoft.Design", "CA1001:TypesThatOwnDisposableFieldsShouldBeDisposable", Justification = "Package already handles this.")]
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
-// This attribute is used to register the information needed to show this package in the Help/About dialog of Visual Studio.
-[InstalledProductRegistration("#110", "#112", "ResXManager", IconResourceID = 400)]
 // This attribute is needed to let the shell know that this package exposes some menus.
 [ProvideMenuResource("Menus.ctmenu", 1)]
 // This attribute registers a tool window exposed by this package.

@@ -36,6 +36,8 @@ internal sealed class DteSolution
     [ImportingConstructor]
     public DteSolution(ITracer tracer)
     {
+#pragma warning disable VSSDK008
+        // This is not exposed to the VS Mef container, we use our private DI framework.
         ThrowIfNotOnUIThread();
 
         Tracer = tracer;
