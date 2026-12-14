@@ -5,7 +5,7 @@ This product bundles the following components under the described licenses:
 Community.VisualStudio.Toolkit.17
 
 Id:        Community.VisualStudio.Toolkit.17
-Version:   17.0.551
+Version:   17.0.555
 Project:   https://github.com/VsixCommunity/Community.VisualStudio.Toolkit
 Copyright: © Mads Kristensen. All rights reserved.
 License:   Apache-2.0
@@ -45,7 +45,7 @@ License:   MIT
 Microsoft.ML.Tokenizers
 
 Id:        Microsoft.ML.Tokenizers
-Version:   2.0.0
+Version:   3.0.0
 Project:   https://dot.net/ml
 Copyright: © Microsoft Corporation. All rights reserved.
 License:   MIT
@@ -55,7 +55,7 @@ License:   MIT
 Microsoft.ML.Tokenizers.Data.Cl100kBase
 
 Id:        Microsoft.ML.Tokenizers.Data.Cl100kBase
-Version:   2.0.0
+Version:   3.0.0
 Project:   https://dot.net/ml
 Copyright: © Microsoft Corporation. All rights reserved.
 License:   MIT
@@ -65,7 +65,7 @@ License:   MIT
 Microsoft.ML.Tokenizers.Data.O200kBase
 
 Id:        Microsoft.ML.Tokenizers.Data.O200kBase
-Version:   2.0.0
+Version:   3.0.0
 Project:   https://dot.net/ml
 Copyright: © Microsoft Corporation. All rights reserved.
 License:   MIT
@@ -133,8 +133,8 @@ License:   MIT
 OpenAI
 
 Id:        OpenAI
-Version:   2.13.0
-Project:   https://github.com/openai/openai-dotnet/tree/OpenAI_2.13.0
+Version:   2.15.0
+Project:   https://github.com/openai/openai-dotnet/tree/OpenAI_2.15.0
 Copyright: Copyright (c) 2026 OpenAI (https://openai.com)
 License:   MIT
 
@@ -183,7 +183,7 @@ License: MICROSOFT .NET LIBRARY (http://go.microsoft.com/fwlink/?LinkId=329770)
 System.ServiceModel.Primitives
 
 Id:        System.ServiceModel.Primitives
-Version:   10.0.652802
+Version:   10.1.0
 Project:   https://github.com/dotnet/wcf
 Copyright: © Microsoft Corporation. All rights reserved.
 License:   MIT
@@ -193,7 +193,7 @@ License:   MIT
 System.Text.Json
 
 Id:        System.Text.Json
-Version:   10.0.10
+Version:   11.0.1
 Project:   https://dot.net/
 Copyright: © Microsoft Corporation. All rights reserved.
 License:   MIT
@@ -203,7 +203,7 @@ License:   MIT
 Tom's Toolbox Composition - Core Module
 
 Id:        TomsToolbox.Composition
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT
@@ -213,7 +213,7 @@ License:   MIT
 Tom's Toolbox Composition - Ninject Module
 
 Id:        TomsToolbox.Composition.Ninject
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT
@@ -223,7 +223,7 @@ License:   MIT
 Tom's Toolbox ObservableCollections Module
 
 Id:        TomsToolbox.ObservableCollections
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT
@@ -233,7 +233,7 @@ License:   MIT
 Tom's Toolbox WPF Module
 
 Id:        TomsToolbox.Wpf
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT
@@ -243,7 +243,7 @@ License:   MIT
 Tom's Toolbox WPF Composition - Attributed Model Module
 
 Id:        TomsToolbox.Wpf.Composition.AttributedModel
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT
@@ -253,7 +253,7 @@ License:   MIT
 Tom's Toolbox WPF Composition - Styles Module
 
 Id:        TomsToolbox.Wpf.Composition.Styles
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT
@@ -263,7 +263,7 @@ License:   MIT
 Tom's Toolbox WPF Styles Module
 
 Id:        TomsToolbox.Wpf.Styles
-Version:   2.24.0
+Version:   2.26.1
 Project:   https://github.com/tom-englert/TomsToolbox
 Copyright: © 2012-2026 tom-englert.de
 License:   MIT

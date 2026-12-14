@@ -81,10 +81,23 @@
     <PackageReference Include="VSIX-SdkProjectAdapter" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup Label="VS 2022 Dependencies">
-    <Content Include="$(OutDir)System.Memory.dll" IncludeInVSIX="true" TargetPath="\System.Memory.dll" />
-    <Content Include="$(OutDir)System.Numerics.Vectors.dll" IncludeInVSIX="true" TargetPath="\System.Numerics.Vectors.dll" />
-    <Content Include="$(OutDir)System.Threading.Tasks.Extensions.dll" IncludeInVSIX="true" TargetPath="\System.Threading.Tasks.Extensions.dll" />
+    <VsixDependency Include="Microsoft.Bcl.AsyncInterfaces.dll" />
+    <VsixDependency Include="System.Buffers.dll" />
+    <VsixDependency Include="System.Collections.Immutable.dll" />
+    <VsixDependency Include="System.Composition.AttributedModel.dll" />
+    <VsixDependency Include="System.IO.Pipelines.dll" />
+    <VsixDependency Include="System.Memory.dll" />
+    <VsixDependency Include="System.Numerics.Vectors.dll" />
+    <VsixDependency Include="System.Runtime.CompilerServices.Unsafe.dll" />
+    <VsixDependency Include="System.Text.Json.dll" />
+    <VsixDependency Include="System.Threading.Tasks.Extensions.dll" />
   </ItemGroup>
+  <!-- The VSSDK suppresses these assemblies because VS normally provides them, but the versions we need differ from VS2022's, so ship them with the VSIX. -->
+  <Target Name="ShipVsixDependencies" BeforeTargets="GetVsixSourceItems;CreateVsixSourceItemsFromReferences">
+    <ItemGroup>
+      <SuppressFromVsix Remove="@(VsixDependency)" />
+    </ItemGroup>
+  </Target>
   <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(Configuration)'=='Release'" Outputs="$(SolutionDir)Deploy\ResXManager.VSIX.vsix">
     <MakeDir Directories="$(SolutionDir)Deploy" />
     <Copy SourceFiles="$(OutDir)ResXManager.VSIX.vsix" DestinationFolder="$(SolutionDir)Deploy" />
