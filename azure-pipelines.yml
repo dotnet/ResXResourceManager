@@ -117,32 +117,6 @@ stages:
       displayName: Publish Signed Packages
       artifact: SignedPackages
 
-- stage: Upload
-  dependsOn: CodeSign
-  condition: false # disabled for now, to not conflict with the gh-actions workflow that also uploads to the VSIX gallery
-  jobs:
-  - job: Upload
-    displayName: Upload to VSIX gallery
-    pool:
-      vmImage: windows-latest
-    steps:
-    - checkout: none
-    
-    - download: current
-      artifact: SignedPackages
-      displayName: Download build artifacts
-    
-    - pwsh: |
-        $vsixFile = "$(Pipeline.Workspace)\SignedPackages\ResXManager.Vsix.vsix"
-        $repository = "https://github.com/$env:BUILD_REPOSITORY_NAME"
-        $issueTracker = "$repository/issues"
-        $uploadUri = "https://www.vsixgallery.com/api/upload?repo=$([uri]::EscapeDataString($repository))&issuetracker=$([uri]::EscapeDataString($issueTracker))"
-
-        Write-Host "Uploading $vsixFile to VSIX Gallery for $repository"
-        Invoke-WebRequest -Uri $uploadUri -Method Post -Form @{ file = Get-Item $vsixFile } | Out-Null
-      displayName: 'Publish to vsix-gallery'
-      continueOnError: true
-
 - stage: Deploy
   displayName: Deploy
   dependsOn: CodeSign
