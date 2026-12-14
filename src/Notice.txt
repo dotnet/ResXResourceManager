@@ -5,7 +5,7 @@ This product bundles the following components under the described licenses:
 Community.VisualStudio.Toolkit.17
 
 Id:        Community.VisualStudio.Toolkit.17
-Version:   17.0.555
+Version:   17.0.551
 Project:   https://github.com/VsixCommunity/Community.VisualStudio.Toolkit
 Copyright: © Mads Kristensen. All rights reserved.
 License:   Apache-2.0

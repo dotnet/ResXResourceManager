@@ -8,7 +8,7 @@
     <License>License.txt</License>
     <GettingStartedGuide>https://github.com/dotnet/ResXResourceManager/blob/master/Documentation/Readme.md</GettingStartedGuide>
     <ReleaseNotes>https://github.com/dotnet/ResXResourceManager/blob/master/Release%20notes.md</ReleaseNotes>
-    <Icon>96x96.png</Icon>
+    <Icon>128x128.png</Icon>
     <PreviewImage>96x96.png</PreviewImage>
     <Tags>WPF, WinForms, resx, resources, Editor, localization, Productivity, Visual Studio, internationalization, string, resource, l10n, i18n</Tags>
   </Metadata>
