@@ -295,7 +295,7 @@
             {
                 if (text?.Length > 32767)
                 {
-                    throw new ImportException("The Excel limit is 32767 characters per cell. This text can't be exported: " + text.Substring(0, 50) + "...");
+                    text = string.Empty;
                 }
 
                 var cell = new Cell
