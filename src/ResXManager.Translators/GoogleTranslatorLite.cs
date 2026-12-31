@@ -66,7 +66,8 @@ public class GoogleTranslatorLite() : TranslatorBase("GoogleLite", "Google Lite"
                     "q", source
                 ]);
 
-                var response = await GetHttpResponse(httpClient, "https://translate.googleapis.com/translate_a/single", parameters, translationSession.CancellationToken).ConfigureAwait(false);
+                var context = $"{translationSession.SourceLanguage.Name} -> {targetCulture.Name}, {sourceItems.Count} items, {source.Length} characters";
+                var response = await GetHttpResponse(httpClient, "https://translate.googleapis.com/translate_a/single", parameters, context, translationSession.CancellationToken).ConfigureAwait(false);
                 var translations = ParseBatchResponse(response, separators);
                 if (translations.Count != sourceItems.Count)
                     throw new InvalidOperationException("Google Lite returned an unexpected number of translations.");
@@ -121,13 +122,13 @@ public class GoogleTranslatorLite() : TranslatorBase("GoogleLite", "Google Lite"
         return iso1;
     }
 
-    private static async Task<string> GetHttpResponse(HttpClient httpClient, string baseUrl, ICollection<string> parameters, CancellationToken cancellationToken)
+    private static async Task<string> GetHttpResponse(HttpClient httpClient, string baseUrl, ICollection<string> parameters, string context, CancellationToken cancellationToken)
     {
         var url = BuildUrl(baseUrl, parameters);
 
         var response = await httpClient.GetAsync(new Uri(url), cancellationToken).ConfigureAwait(false);
 
-        response.EnsureSuccessStatusCode();
+        await response.EnsureSuccessAsync(context).ConfigureAwait(false);
 
         var result = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 

@@ -201,10 +201,12 @@ public class AzureOpenAITranslator() : TranslatorBase("AzureOpenAI", "AzureOpenA
                 }
                 catch (ClientResultException ex) when (ex.Status == 429)
                 {
+                    LogFailure(ex);
                     translationSession.AddMessage("Azure OpenAI call failed with too many requests. Consider reducing batch size or waiting before retrying.");
                 }
                 catch (ClientResultException ex)
                 {
+                    LogFailure(ex);
                     translationSession.AddMessage($"Azure OpenAI call failed: {ex.Message}");
                 }
             }

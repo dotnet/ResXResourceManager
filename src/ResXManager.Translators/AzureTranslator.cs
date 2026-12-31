@@ -64,8 +64,6 @@ public class AzureTranslator() : TranslatorBase("Azure", "Azure", _uri, GetCrede
             client.DefaultRequestHeaders.Add("Ocp-Apim-Subscription-Region", Region);
         }
 
-        var throttle = new Throttle(MaxCharactersPerMinute, translationSession.CancellationToken);
-
         var itemsByLanguage = translationSession.Items.GroupBy(item => item.TargetCulture);
 
         foreach (var languageGroup in itemsByLanguage)
@@ -79,28 +77,26 @@ public class AzureTranslator() : TranslatorBase("Azure", "Azure", _uri, GetCrede
             {
                 var textType = textTypeGroup.Key;
 
-                foreach (var sourceItems in SplitIntoChunks(translationSession, textTypeGroup))
+                foreach (var sourceItems in SplitIntoChunks(RemoveOversizedItems(translationSession, textTypeGroup), MaxItemsPerApiCall, GetMaxCharactersPerRequest(MaxCharsPerApiCall, MaxCharactersPerMinute)))
                 {
-                    if (!sourceItems.Any())
-                        break;
-
                     var sourceStrings = sourceItems
                         .Select(item => item.Source)
                         .Select(RemoveKeyboardShortcutIndicators)
                         .ToList();
-
-                    await throttle.Tick(sourceItems).ConfigureAwait(false);
 
                     if (translationSession.IsCanceled)
                         return;
 
                     var uri = CreateUriWithSettings(translationSession, endpoint, targetLanguage, textType);
 
-                    using var content = CreateRequestContent(sourceStrings);
+                    var characters = sourceItems.Sum(item => item.Source.Length);
+                    var context = $"{translationSession.SourceLanguage.Name} -> {targetLanguage.Name}, {sourceItems.Count} items, {characters} characters";
 
-                    var response = await client.PostAsync(uri, content, translationSession.CancellationToken).ConfigureAwait(false);
-
-                    response.EnsureSuccessStatusCode();
+                    using var response = await SendAsync(translationSession, characters, MaxCharactersPerMinute, context, async () =>
+                    {
+                        using var content = CreateRequestContent(sourceStrings);
+                        return await client.PostAsync(uri, content, translationSession.CancellationToken).ConfigureAwait(false);
+                    }).ConfigureAwait(false);
 
                     var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
 
@@ -202,68 +198,17 @@ public class AzureTranslator() : TranslatorBase("Azure", "Azure", _uri, GetCrede
         return AutoDetectHtml && item.Source.ContainsHtml() ? "html" : "plain";
     }
 
-    private static IEnumerable<ICollection<ITranslationItem>> SplitIntoChunks(ITranslationSession translationSession, IEnumerable<ITranslationItem> items)
+    private static IEnumerable<ITranslationItem> RemoveOversizedItems(ITranslationSession translationSession, IEnumerable<ITranslationItem> items)
     {
-        var chunk = new List<ITranslationItem>();
-        var chunkTextLength = 0;
-
         foreach (var item in items)
         {
-            var textLength = item.Source.Length;
-
-            if (textLength > MaxCharsPerApiCall)
+            if (item.Source.Length > MaxCharsPerApiCall)
             {
                 translationSession.AddMessage($"Resource length exceeds Azure's {MaxCharsPerApiCall}-character limit: {item.Source.Substring(0, 20)}...");
                 continue;
             }
 
-            if ((chunk.Count == MaxItemsPerApiCall) || ((chunkTextLength + textLength) > MaxCharsPerApiCall))
-            {
-                yield return chunk;
-                chunk = new List<ITranslationItem>();
-                chunkTextLength = 0;
-            }
-
-            chunk.Add(item);
-            chunkTextLength += textLength;
-        }
-
-        yield return chunk;
-    }
-
-    private sealed class Throttle(int maxCharactersPerMinute, CancellationToken cancellationToken)
-    {
-        private readonly List<Tuple<DateTime, int>> _characterCounts = new();
-
-        public async Task Tick(ICollection<ITranslationItem> sourceItems)
-        {
-            var newCharacterCount = sourceItems.Sum(item => item.Source.Length);
-
-            var threshold = DateTime.Now.Subtract(TimeSpan.FromMinutes(1));
-
-            _characterCounts.RemoveAll(t => t.Item1 < threshold);
-
-            var totalCharacterCount = newCharacterCount;
-
-            for (var i = _characterCounts.Count - 1; i >= 0; i--)
-            {
-                var tuple = _characterCounts[i];
-                if (totalCharacterCount + tuple.Item2 > maxCharactersPerMinute)
-                {
-                    var nextCallTime = tuple.Item1.AddMinutes(1);
-                    var millisecondsToDelay = (int)Math.Ceiling((nextCallTime - DateTime.Now).TotalMilliseconds);
-                    if (millisecondsToDelay > 0)
-                    {
-                        await Task.Delay(millisecondsToDelay, cancellationToken).ConfigureAwait(false);
-                    }
-
-                    break;
-                }
-
-                totalCharacterCount += tuple.Item2;
-            }
-
-            _characterCounts.Add(new Tuple<DateTime, int>(DateTime.Now, newCharacterCount));
+            yield return item;
         }
     }
 }
