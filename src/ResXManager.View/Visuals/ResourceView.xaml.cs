@@ -55,15 +55,18 @@ public partial class ResourceView
 
             InitializeComponent();
 
-            DataGrid?.SetupColumns(_resourceManager, _resourceViewModel, _configuration);
+            var dataGrid = DataGrid;
+            dataGrid?.SetupColumns(_resourceManager, _resourceViewModel, _configuration);
+            if (dataGrid == null)
+                return;
 
-            DataGrid.SelectionChanged += (_, _) =>
+            dataGrid.SelectionChanged += (_, _) =>
             {
                 if (_restoringSelection)
                     return;
 
-                if (DataGrid.SelectedItems.Count > 0)
-                    _lastSelectedItems = DataGrid.SelectedItems.Cast<object>().ToArray();
+                if (dataGrid.SelectedItems.Count > 0)
+                    _lastSelectedItems = dataGrid.SelectedItems.Cast<object>().ToArray();
             };
 
             ResXManager.View.Properties.Settings.Default.PropertyChanged += (_, e) =>
@@ -71,12 +74,12 @@ public partial class ResourceView
                 if (!string.Equals(e.PropertyName, nameof(ResXManager.View.Properties.Settings.IsCellSelectionEnabled), StringComparison.Ordinal))
                     return;
 
-                var snapshot = DataGrid.SelectedItems.Count > 0
-                    ? DataGrid.SelectedItems.Cast<object>().ToArray()
+                var snapshot = dataGrid.SelectedItems.Count > 0
+                    ? dataGrid.SelectedItems.Cast<object>().ToArray()
                     : _lastSelectedItems;
                 Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
                 {
-                    if (DataGrid.SelectedItems.Count != 0)
+                    if (dataGrid.SelectedItems.Count != 0)
                         return;
 
                     if (snapshot.Length == 0)
@@ -87,8 +90,8 @@ public partial class ResourceView
                     {
                         foreach (var item in snapshot)
                         {
-                            if (DataGrid.Items.Contains(item))
-                                DataGrid.SelectedItems.Add(item);
+                            if (dataGrid.Items.Contains(item))
+                                dataGrid.SelectedItems.Add(item);
                         }
                     }
                     finally
