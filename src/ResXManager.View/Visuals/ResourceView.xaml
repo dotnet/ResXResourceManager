@@ -715,6 +715,7 @@
   <UserControl.InputBindings>
     <KeyBinding Key="N" Modifiers="Control" Command="{composition:Import tools:AddNewKeyCommand}" CommandParameter="{Binding ElementName=DataGrid}" />
     <KeyBinding Key="Insert" Modifiers="Shift" Command="{composition:Import tools:AddNewKeyCommand}" CommandParameter="{Binding ElementName=DataGrid}" />
+    <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding ToggleCellSelectionCommand, Converter={StaticResource ErrorHandlerCommandConverter}}" />
   </UserControl.InputBindings>
 
   <interactions:Interaction.Behaviors>
