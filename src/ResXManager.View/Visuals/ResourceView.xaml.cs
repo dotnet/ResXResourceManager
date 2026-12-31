@@ -34,6 +34,9 @@ public partial class ResourceView
     private readonly ResourceViewModel _resourceViewModel;
     private readonly ITracer _tracer;
 
+    private object[] _lastSelectedItems = Array.Empty<object>();
+    private bool _restoringSelection;
+
     [ImportingConstructor]
     public ResourceView(IExportProvider exportProvider)
     {
@@ -53,6 +56,47 @@ public partial class ResourceView
             InitializeComponent();
 
             DataGrid?.SetupColumns(_resourceManager, _resourceViewModel, _configuration);
+
+            DataGrid.SelectionChanged += (_, _) =>
+            {
+                if (_restoringSelection)
+                    return;
+
+                if (DataGrid.SelectedItems.Count > 0)
+                    _lastSelectedItems = DataGrid.SelectedItems.Cast<object>().ToArray();
+            };
+
+            ResXManager.View.Properties.Settings.Default.PropertyChanged += (_, e) =>
+            {
+                if (!string.Equals(e.PropertyName, nameof(ResXManager.View.Properties.Settings.IsCellSelectionEnabled), StringComparison.Ordinal))
+                    return;
+
+                var snapshot = DataGrid.SelectedItems.Count > 0
+                    ? DataGrid.SelectedItems.Cast<object>().ToArray()
+                    : _lastSelectedItems;
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
+                {
+                    if (DataGrid.SelectedItems.Count != 0)
+                        return;
+
+                    if (snapshot.Length == 0)
+                        return;
+
+                    _restoringSelection = true;
+                    try
+                    {
+                        foreach (var item in snapshot)
+                        {
+                            if (DataGrid.Items.Contains(item))
+                                DataGrid.SelectedItems.Add(item);
+                        }
+                    }
+                    finally
+                    {
+                        _restoringSelection = false;
+                    }
+                });
+            };
         }
         catch (Exception ex)
         {
