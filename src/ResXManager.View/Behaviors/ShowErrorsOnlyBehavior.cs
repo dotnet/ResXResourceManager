@@ -30,7 +30,8 @@ public class ShowErrorsOnlyBehavior : Behavior<DataGrid>
 
     public void Refresh()
     {
-        Refresh(ToggleButton);
+        if (ToggleButton?.IsChecked == true)
+            Refresh(ToggleButton);
     }
 
     protected override void OnAttached()
@@ -139,7 +140,7 @@ public class ShowErrorsOnlyBehavior : Behavior<DataGrid>
                         IsEmpty = string.IsNullOrEmpty(entry.Values.GetValue(lang)),
                         IsInvariant = entry.IsItemInvariant.GetValue(lang) || entry.IsInvariant
                     })
-                    .Any(item => item.IsNeutral ? !item.IsInvariant && item.IsEmpty : item.IsInvariant != item.IsEmpty);
+                    .Any(item => item.IsEmpty ? entry.IsTranslationRequired && !item.IsInvariant : !item.IsNeutral && item.IsInvariant);
 
                 return entry.IsDuplicateKey
                        || hasInvariantMismatches

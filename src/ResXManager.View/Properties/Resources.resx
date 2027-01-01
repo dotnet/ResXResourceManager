@@ -184,6 +184,9 @@ Do you want to add a new entry anyway?</value>
   <data name="Configuration_General" xml:space="preserve">
     <value>General</value>
   </data>
+  <data name="Configuration_IgnoreMissingTranslationsForEmptyNeutralValues" xml:space="preserve">
+    <value>Allow empty translations for empty neutral values</value>
+  </data>
   <data name="Configuration_LoadSaveHeader" xml:space="preserve">
     <value>Load &amp; Save</value>
   </data>

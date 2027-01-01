@@ -20,6 +20,8 @@ public interface IConfiguration : INotifyPropertyChanged
 
     bool RemoveEmptyEntries { get; }
 
+    bool IgnoreMissingTranslationsForEmptyNeutralValues { get; }
+
     CultureInfo NeutralResourcesLanguage { get; }
 
     StringComparison? EffectiveResXSortingComparison { get; }

@@ -631,6 +631,7 @@
                       <MultiDataTrigger.Conditions>
                         <Condition Binding="{Binding Path=Column.Header.ColumnType, RelativeSource={RelativeSource Mode=Self}, UpdateSourceTrigger=PropertyChanged}" Value="{x:Static columnHeaders:ColumnType.Language}" />
                         <Condition Binding="{Binding Path=Content.Text, RelativeSource={RelativeSource Mode=Self}, UpdateSourceTrigger=PropertyChanged}" Value="" />
+                        <Condition Binding="{Binding IsTranslationRequired}" Value="True" />
                       </MultiDataTrigger.Conditions>
                       <MultiDataTrigger.Setters>
                         <Setter Property="Background" Value="{StaticResource HighlightBrush}" />
@@ -698,6 +699,11 @@
 
               <interactions:Interaction.Triggers>
                 <interactions:PropertyChangedTrigger Binding="{Binding LoadedSnapshot}">
+                  <interactions:PropertyChangedTrigger.Actions>
+                    <interactions:CallMethodAction TargetObject="{Binding ElementName=ShowErrorsOnlyBehavior}" MethodName="Refresh" />
+                  </interactions:PropertyChangedTrigger.Actions>
+                </interactions:PropertyChangedTrigger>
+                <interactions:PropertyChangedTrigger Binding="{Binding ResourceManager.Configuration.IgnoreMissingTranslationsForEmptyNeutralValues}">
                   <interactions:PropertyChangedTrigger.Actions>
                     <interactions:CallMethodAction TargetObject="{Binding ElementName=ShowErrorsOnlyBehavior}" MethodName="Refresh" />
                   </interactions:PropertyChangedTrigger.Actions>

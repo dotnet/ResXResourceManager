@@ -413,6 +413,7 @@ public sealed class ResourceTableEntry : INotifyPropertyChanged, IDataErrorInfo
     private void OnValuesChanged()
     {
         OnPropertyChanged(nameof(Values));
+        OnPropertyChanged(nameof(IsTranslationRequired));
         OnPropertyChanged(nameof(FileExists));
         OnPropertyChanged(nameof(ValueAnnotations));
     }
@@ -449,6 +450,8 @@ public sealed class ResourceTableEntry : INotifyPropertyChanged, IDataErrorInfo
             .ToArray();
     }
 
+    public bool IsTranslationRequired => !Configuration.IgnoreMissingTranslationsForEmptyNeutralValues || Values.GetValue(CultureKey.Neutral) is not { Length: 0 };
+
     public bool GetError(CultureKey culture, out string? errorMessage)
     {
         errorMessage = null;
@@ -459,7 +462,7 @@ public sealed class ResourceTableEntry : INotifyPropertyChanged, IDataErrorInfo
 
         if (value.IsNullOrEmpty())
         {
-            if (!isInvariant)
+            if (!isInvariant && IsTranslationRequired)
             {
                 errorMessage = GetErrorPrefix(culture) + Resources.ResourceTableEntry_Error_MissingTranslation;
                 return true;

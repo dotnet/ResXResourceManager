@@ -62,6 +62,14 @@ public sealed partial class ResourceViewModel : INotifyPropertyChanged, IDisposa
         ResourceManager.ResourceEntities.CollectionChanged += (_, _) => ResourceEntities_OnCollectionChanged();
 
         resourceManager.LanguageChanged += ResourceManager_LanguageChanged;
+        configuration.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(IConfiguration.IgnoreMissingTranslationsForEmptyNeutralValues))
+            {
+                foreach (var entry in ResourceTableEntries)
+                    entry.Refresh();
+            }
+        };
     }
 
     [Throttled(typeof(DispatcherThrottle))]

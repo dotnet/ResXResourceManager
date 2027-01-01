@@ -317,6 +317,15 @@ namespace ResXManager.View.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to "Allow empty translations for empty neutral values"
+        /// </summary>
+        public static string Configuration_IgnoreMissingTranslationsForEmptyNeutralValues {
+            get {
+                return ResourceManager.GetString("Configuration_IgnoreMissingTranslationsForEmptyNeutralValues", resourceCulture) ?? string.Empty;
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to "Load &amp; Save"
         /// </summary>
         public static string Configuration_LoadSaveHeader {
@@ -1260,6 +1269,10 @@ namespace ResXManager.View.Properties {
         ///   Looks up a localized string similar to General.
         /// </summary>
         Configuration_General,
+        /// <summary>
+        ///   Looks up a localized string similar to Allow empty translations for empty neutral values.
+        /// </summary>
+        Configuration_IgnoreMissingTranslationsForEmptyNeutralValues,
         /// <summary>
         ///   Looks up a localized string similar to Load &amp; Save.
         /// </summary>

@@ -28,6 +28,9 @@ public abstract class Configuration : ConfigurationBase, IConfiguration
     public bool RemoveEmptyEntries { get; set; }
 
     [DefaultValue(false)]
+    public bool IgnoreMissingTranslationsForEmptyNeutralValues { get; set; }
+
+    [DefaultValue(false)]
     public bool SortFileContentOnSave { get; set; }
 
     [DefaultValue("en-US")]
