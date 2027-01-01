@@ -13,6 +13,17 @@ All results can be reviewed by opening the combo box in the target column. The r
 
 ![Translations](Automatic%20Translations_Translations.png)
 
+### Rate limits
+Translation services refuse requests when too much text is sent in a short time, e.g. Google with `403 (Forbidden). User Rate Limit Exceeded`, or Azure with `429 (Too Many Requests)`. This may happen even if the usage is far below the quota shown in the console of the service.
+
+- **Max characters per minute**: Available in the configuration of the Google and Azure translators. If you see rate limit errors, reduce this value, e.g. to 10000. The translation will then take longer, and pause while waiting for the limit. A value of 0 disables the limit.
+- When Google or Azure still reports a rate limit, the request is repeated up to 5 times with increasing delays. Other errors, e.g. an invalid key or an exceeded daily limit, stop the translator immediately.
+
+### Translation log
+Failed translations are logged to `%LOCALAPPDATA%\tom-englert.de\ResXManager\Translation.log`. For Google and Azure (except Azure Open AI), the log also contains the languages, the size of the request, and the full response of the service, which usually explains the reason.
+
+Your API keys are replaced by `***`. The response of the service is logged as it is, so review the log before you share it. When the log exceeds 1 MB it is renamed to `Translation.log.old`, and a new log is started.
+
 ### Deepl
 #### API Url
 The API URL for Deepl is https://api.deepl.com/v2/translate, but for the free version it's https://api-free.deepl.com/v2/translate

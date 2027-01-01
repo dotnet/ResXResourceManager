@@ -12,23 +12,22 @@ using System.Runtime.Serialization;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Controls;
 
 using ResXManager.Infrastructure;
 
 using TomsToolbox.Essentials;
-using TomsToolbox.Wpf.Composition.AttributedModel;
-
-[DataTemplate(typeof(GoogleTranslator))]
-public class GoogleTranslatorConfiguration : Decorator
-{
-}
 
 [Export(typeof(ITranslator)), Shared]
 public class GoogleTranslator() : TranslatorBase("Google", "Google", _uri, _credentialItems)
 {
     private static readonly Uri _uri = new("https://developers.google.com/translate/");
     private static readonly IList<ICredentialItem> _credentialItems = [new CredentialItem("APIKey", "API Key")];
+
+    private const int MaxItemsPerRequest = 10;
+    private const int MaxCharactersPerRequest = 5000;
+
+    [DataMember]
+    public int MaxCharactersPerMinute { get; set; } = 33300;
 
     [DataMember(Name = "ApiKey")]
     public string? SerializedApiKey
@@ -55,11 +54,10 @@ public class GoogleTranslator() : TranslatorBase("Google", "Google", _uri, _cred
             var targetCulture = languageGroup.Key.Culture ?? translationSession.NeutralResourcesLanguage;
 
             using var httpClient = new HttpClient();
-            using var itemsEnumerator = languageGroup.GetEnumerator();
-            while (true)
+
+            foreach (var sourceItems in SplitIntoChunks(languageGroup, MaxItemsPerRequest, GetMaxCharactersPerRequest(MaxCharactersPerRequest, MaxCharactersPerMinute)))
             {
-                var sourceItems = itemsEnumerator.Take(10);
-                if (translationSession.IsCanceled || !sourceItems.Any())
+                if (translationSession.IsCanceled)
                     break;
 
                 // Build out list of parameters
@@ -79,10 +77,14 @@ public class GoogleTranslator() : TranslatorBase("Google", "Google", _uri, _cred
 
                 // Call the Google API
                 // ReSharper disable once AssignNullToNotNullAttribute
-                var response = await GetHttpResponse<TranslationRootObject>(httpClient,
-                    "https://translation.googleapis.com/language/translate/v2",
-                    parameters,
-                    translationSession.CancellationToken).ConfigureAwait(false);
+                var uri = new Uri(BuildUrl("https://translation.googleapis.com/language/translate/v2", parameters));
+                var characters = sourceItems.Sum(item => item.Source.Length);
+                var context = $"{translationSession.SourceLanguage.Name} -> {targetCulture.Name}, {sourceItems.Count} items, {characters} characters";
+
+                using var httpResponse = await SendAsync(translationSession, characters, MaxCharactersPerMinute, context,
+                    () => httpClient.GetAsync(uri, translationSession.CancellationToken)).ConfigureAwait(false);
+
+                var response = await ReadResponse<TranslationRootObject>(httpResponse).ConfigureAwait(false);
 
                 await translationSession.MainThread.StartNew(() =>
                 {
@@ -110,15 +112,9 @@ public class GoogleTranslator() : TranslatorBase("Google", "Google", _uri, _cred
         return iso1;
     }
 
-    private static async Task<T> GetHttpResponse<T>(HttpClient httpClient, string baseUrl, ICollection<string?> parameters, CancellationToken cancellationToken)
+    private static async Task<T> ReadResponse<T>(HttpResponseMessage response)
         where T : class
     {
-        var url = BuildUrl(baseUrl, parameters);
-
-        var response = await httpClient.GetAsync(new Uri(url), cancellationToken).ConfigureAwait(false);
-
-        response.EnsureSuccessStatusCode();
-
 #pragma warning disable CA2016 // Forward the 'CancellationToken' parameter to methods => not available in NetFramework
         using var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         return JsonConverter<T>(stream) ?? throw new InvalidOperationException("Empty response.");

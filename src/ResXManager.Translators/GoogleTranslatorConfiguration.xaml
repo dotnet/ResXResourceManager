@@ -1,0 +1,16 @@
+﻿<UserControl x:Class="ResXManager.Translators.GoogleTranslatorConfiguration"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" mc:Ignorable="d"
+             xmlns:local="clr-namespace:ResXManager.Translators"
+             xmlns:properties="clr-namespace:ResXManager.Translators.Properties"
+             xmlns:styles="urn:TomsToolbox.Wpf.Styles"
+             d:DataContext="{d:DesignInstance local:GoogleTranslator}"
+             d:DesignWidth="500">
+  <StackPanel Orientation="Horizontal">
+    <TextBlock Text="{x:Static properties:Resources.MaxCharactersPerMinute}" VerticalAlignment="Center" />
+    <Decorator Width="5" />
+    <TextBox Text="{Binding MaxCharactersPerMinute, UpdateSourceTrigger=PropertyChanged, Delay=1000}" Style="{DynamicResource {x:Static styles:ResourceKeys.TextBoxStyle}}" />
+  </StackPanel>
+</UserControl>
