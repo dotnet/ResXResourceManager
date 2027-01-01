@@ -264,7 +264,6 @@ jobs:
   deploy_clickonce:
     name: Deploy ClickOnce package to Azure Web App
     needs: publish
-    if: false # TODO: enable once the AZURE_* secrets are configured
     runs-on: ubuntu-latest
     environment: Deployment # configure required reviewers on this environment
     permissions:
@@ -302,11 +301,11 @@ jobs:
     name: Test Azure authentication and permissions
     runs-on: ubuntu-latest
     environment: Deployment
+    if: false # Only to trace issues
 
     permissions:
       id-token: write
       contents: read
-
     steps:
       - name: Azure login (OIDC)
         uses: azure/login@v3
