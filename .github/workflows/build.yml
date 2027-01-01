@@ -297,3 +297,34 @@ jobs:
         Write-Host "Deploying to $targetPath"
         az webapp deploy --name $env:WebAppName --resource-group $env:ResourceGroupName --src-path SignedPackages/Publish.zip --type zip --target-path $targetPath --clean true
         if ($LASTEXITCODE -ne 0) { throw 'Deployment failed' }
+
+  test_azure:
+    name: Test Azure authentication and permissions
+    runs-on: ubuntu-latest
+    environment: Deployment
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure identity
+        run: |
+          az account show \
+            --query "{subscription:name, tenant:tenantId, user:user.name}" \
+            --output table
+
+      - name: Verify Web App access
+        run: |
+          az webapp show \
+            --name clickonce-tom-englert \
+            --resource-group ClickOnce \
+            --query "{name:name, state:state, hostName:defaultHostName}" \
+            --output table
