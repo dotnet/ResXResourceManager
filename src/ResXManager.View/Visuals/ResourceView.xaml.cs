@@ -34,6 +34,9 @@ public partial class ResourceView
     private readonly ResourceViewModel _resourceViewModel;
     private readonly ITracer _tracer;
 
+    private object[] _lastSelectedItems = Array.Empty<object>();
+    private bool _restoringSelection;
+
     [ImportingConstructor]
     public ResourceView(IExportProvider exportProvider)
     {
@@ -52,7 +55,51 @@ public partial class ResourceView
 
             InitializeComponent();
 
-            DataGrid?.SetupColumns(_resourceManager, _resourceViewModel, _configuration);
+            var dataGrid = DataGrid;
+            dataGrid?.SetupColumns(_resourceManager, _resourceViewModel, _configuration);
+            if (dataGrid == null)
+                return;
+
+            dataGrid.SelectionChanged += (_, _) =>
+            {
+                if (_restoringSelection)
+                    return;
+
+                if (dataGrid.SelectedItems.Count > 0)
+                    _lastSelectedItems = dataGrid.SelectedItems.Cast<object>().ToArray();
+            };
+
+            ResXManager.View.Properties.Settings.Default.PropertyChanged += (_, e) =>
+            {
+                if (!string.Equals(e.PropertyName, nameof(ResXManager.View.Properties.Settings.IsCellSelectionEnabled), StringComparison.Ordinal))
+                    return;
+
+                var snapshot = dataGrid.SelectedItems.Count > 0
+                    ? dataGrid.SelectedItems.Cast<object>().ToArray()
+                    : _lastSelectedItems;
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
+                {
+                    if (dataGrid.SelectedItems.Count != 0)
+                        return;
+
+                    if (snapshot.Length == 0)
+                        return;
+
+                    _restoringSelection = true;
+                    try
+                    {
+                        foreach (var item in snapshot)
+                        {
+                            if (dataGrid.Items.Contains(item))
+                                dataGrid.SelectedItems.Add(item);
+                        }
+                    }
+                    finally
+                    {
+                        _restoringSelection = false;
+                    }
+                });
+            };
         }
         catch (Exception ex)
         {
